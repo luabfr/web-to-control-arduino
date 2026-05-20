@@ -1,0 +1,157 @@
+:root {
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: #0d1117;
+  color: #e6edf3;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+.app-container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+header {
+  margin-bottom: 24px;
+}
+
+h1 {
+  margin: 0 0 12px;
+}
+
+p {
+  margin: 0;
+  color: #8b97a4;
+}
+
+main {
+  display: grid;
+  gap: 24px;
+}
+
+.main-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  height: auto;
+}
+
+.control-panel,
+.log-panel {
+  background: #161b22;
+  border: 1px solid #21262d;
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.control-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.log-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.logs-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  flex-grow: 1;
+}
+
+.log-column {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.log-column h3 {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #8b97a4;
+}
+
+textarea {
+  width: 100%;
+  min-height: 120px;
+  border: 1px solid #30363d;
+  border-radius: 10px;
+  background: #0d1117;
+  color: #e6edf3;
+  padding: 12px;
+  font-size: 1rem;
+  resize: vertical;
+}
+
+button {
+  margin-top: 12px;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 10px;
+  background: #238636;
+  color: white;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.action-buttons button {
+  background: #0f62fe;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.log-box {
+  min-height: 180px;
+  border: 1px solid #30363d;
+  border-radius: 10px;
+  padding: 14px;
+  background: #020409;
+  overflow: auto;
+  max-height: 500px;
+  display: block;
+  flex-grow: 1;
+}
+
+.log-entry {
+  margin-bottom: 10px;
+  line-height: 1.5;
+}
+
+.log-entry.sent {
+  color: #58a6ff;
+  padding: 4px 8px;
+  background: rgba(88, 166, 255, 0.1);
+  border-radius: 4px;
+}
+
+.log-entry.received {
+  color: #3fb950;
+  padding: 4px 8px;
+  background: rgba(63, 185, 80, 0.1);
+  border-radius: 4px;
+}

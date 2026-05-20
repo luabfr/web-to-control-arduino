@@ -1,0 +1,128 @@
+import { useEffect, useState, useRef } from 'react'
+import io from 'socket.io-client'
+import axios from 'axios'
+
+const socket = io('http://localhost:3001')
+
+function App() {
+  const [connected, setConnected] = useState(false)
+  const [portInfo, setPortInfo] = useState({ port: '', baudRate: '' })
+  const [message, setMessage] = useState('')
+  const [logSent, setLogSent] = useState([])
+  const [logReceived, setLogReceived] = useState([])
+
+  const actions = ['LED_ON', 'LED_OFF', 'STATUS', 'HELP', 'PING']
+
+  useEffect(() => {
+    socket.on('status', data => {
+      setConnected(data.connected)
+      setPortInfo({ port: data.port, baudRate: data.baudRate })
+    })
+
+    socket.on('serial-data', data => {
+      setLogReceived(prev => [...prev, data])
+    })
+
+    return () => {
+      socket.off('status')
+      socket.off('serial-data')
+    }
+  }, [])
+
+  const logSentRef = useRef(null)
+  const logReceivedRef = useRef(null)
+
+  useEffect(() => {
+    if (logSentRef.current) {
+      logSentRef.current.scrollTop = 0
+    }
+  }, [logSent])
+
+  useEffect(() => {
+    if (logReceivedRef.current) {
+      logReceivedRef.current.scrollTop = 0
+    }
+  }, [logReceived])
+
+  const sendMessage = async (msg) => {
+    if (!msg) return
+    try {
+      await axios.post('http://localhost:3001/send', { message: msg })
+      setLogSent(prev => [...prev, msg])
+    } catch (error) {
+      setLogSent(prev => [...prev, `Error: ${error.response?.data?.error || error.message}`])
+    }
+  }
+
+  const sendAction = (action) => {
+    sendMessage(action)
+  }
+
+  const handleSendClick = () => {
+    sendMessage(message)
+    setMessage('')
+  }
+
+  return (
+    <div className="app-container">
+      <header>
+        <h1>Control Arduino</h1>
+        <p>Puerto: {portInfo.port} · Baud: {portInfo.baudRate} · {connected ? 'Conectado' : 'Desconectado'}</p>
+      </header>
+
+      <main className="main-layout">
+        <section className="control-panel">
+          <h2>Comandos Rápidos</h2>
+          <div className="action-buttons">
+            {actions.map(act => (
+              <button
+                key={act}
+                onClick={() => sendAction(act)}
+                disabled={!connected}
+                title={`Enviar ${act}`}
+              >
+                {act}
+              </button>
+            ))}
+          </div>
+
+          <h2>Comando Personalizado</h2>
+          <textarea
+            value={message}
+            onChange={e => setMessage(e.target.value)}
+            placeholder="Escribe un comando para Arduino"
+          />
+          <button onClick={handleSendClick} disabled={!connected}>
+            Enviar
+          </button>
+        </section>
+
+        <section className="log-panel">
+          <h2>Registro</h2>
+          <div className="logs-container">
+            <div className="log-column">
+              <h3>Enviados</h3>
+              <div ref={logSentRef} className="log-box">
+                {logSent.length === 0 ? <p>Sin mensajes</p> : null}
+                {[...logSent].slice().reverse().map((item, index) => (
+                  <div key={index} className="log-entry sent">{item}</div>
+                ))}
+              </div>
+            </div>
+            <div className="log-column">
+              <h3>Recibidos</h3>
+              <div ref={logReceivedRef} className="log-box">
+                {logReceived.length === 0 ? <p>Sin mensajes</p> : null}
+                {[...logReceived].slice().reverse().map((item, index) => (
+                  <div key={index} className="log-entry received">{item}</div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  )
+}
+
+export default App
