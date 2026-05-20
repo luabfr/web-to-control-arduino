@@ -39,9 +39,67 @@ main {
 
 .main-layout {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 24px;
   height: auto;
+}
+
+.port-config {
+  background: #161b22;
+  border: 1px solid #21262d;
+  border-radius: 14px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  grid-column: 1 / -1;
+}
+
+.port-config h2 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.port-config-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.port-config select,
+.port-config input {
+  padding: 10px 12px;
+  border: 1px solid #30363d;
+  border-radius: 10px;
+  background: #0d1117;
+  color: #e6edf3;
+  font-size: 0.95rem;
+}
+
+.port-config-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.port-config-actions button {
+  flex: 1;
+  margin-top: 0;
+}
+
+.port-message {
+  margin: 0;
+  padding: 10px 12px;
+  background: rgba(88, 166, 255, 0.1);
+  border-left: 3px solid #58a6ff;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  color: #58a6ff;
+}
+
+.commands-and-logs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
 }
 
 .control-panel,

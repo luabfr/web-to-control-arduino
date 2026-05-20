@@ -138,55 +138,57 @@ function App() {
           {portMessage && <p className="port-message">{portMessage}</p>}
         </section>
 
-        <section className="control-panel">
-          <h2>Comandos Rápidos</h2>
-          <div className="action-buttons">
-            {actions.map(act => (
-              <button
-                key={act}
-                onClick={() => sendAction(act)}
-                disabled={!connected}
-                title={`Enviar ${act}`}
-              >
-                {act}
-              </button>
-            ))}
-          </div>
+        <div className="commands-and-logs">
+          <section className="control-panel">
+            <h2>Comandos Rápidos</h2>
+            <div className="action-buttons">
+              {actions.map(act => (
+                <button
+                  key={act}
+                  onClick={() => sendAction(act)}
+                  disabled={!connected}
+                  title={`Enviar ${act}`}
+                >
+                  {act}
+                </button>
+              ))}
+            </div>
 
-          <h2>Comando Personalizado</h2>
-          <textarea
-            value={message}
-            onChange={e => setMessage(e.target.value)}
-            placeholder="Escribe un comando para Arduino"
-          />
-          <button onClick={handleSendClick} disabled={!connected}>
-            Enviar
-          </button>
-        </section>
+            <h2>Comando Personalizado</h2>
+            <textarea
+              value={message}
+              onChange={e => setMessage(e.target.value)}
+              placeholder="Escribe un comando para Arduino"
+            />
+            <button onClick={handleSendClick} disabled={!connected}>
+              Enviar
+            </button>
+          </section>
 
-        <section className="log-panel">
-          <h2>Registro</h2>
-          <div className="logs-container">
-            <div className="log-column">
-              <h3>Enviados</h3>
-              <div ref={logSentRef} className="log-box">
-                {logSent.length === 0 ? <p>Sin mensajes</p> : null}
-                {[...logSent].slice().reverse().map((item, index) => (
-                  <div key={index} className="log-entry sent">{item}</div>
-                ))}
+          <section className="log-panel">
+            <h2>Registro</h2>
+            <div className="logs-container">
+              <div className="log-column">
+                <h3>Enviados</h3>
+                <div ref={logSentRef} className="log-box">
+                  {logSent.length === 0 ? <p>Sin mensajes</p> : null}
+                  {[...logSent].slice().reverse().map((item, index) => (
+                    <div key={index} className="log-entry sent">{item}</div>
+                  ))}
+                </div>
+              </div>
+              <div className="log-column">
+                <h3>Recibidos</h3>
+                <div ref={logReceivedRef} className="log-box">
+                  {logReceived.length === 0 ? <p>Sin mensajes</p> : null}
+                  {[...logReceived].slice().reverse().map((item, index) => (
+                    <div key={index} className="log-entry received">{item}</div>
+                  ))}
+                </div>
               </div>
             </div>
-            <div className="log-column">
-              <h3>Recibidos</h3>
-              <div ref={logReceivedRef} className="log-box">
-                {logReceived.length === 0 ? <p>Sin mensajes</p> : null}
-                {[...logReceived].slice().reverse().map((item, index) => (
-                  <div key={index} className="log-entry received">{item}</div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
+          </section>
+        </div>
       </main>
     </div>
   )
