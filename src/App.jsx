@@ -7,6 +7,9 @@ const socket = io('http://localhost:3001')
 function App() {
   const [connected, setConnected] = useState(false)
   const [portInfo, setPortInfo] = useState({ port: '', baudRate: '' })
+  const [selectedPort, setSelectedPort] = useState('')
+  const [availablePorts, setAvailablePorts] = useState([])
+  const [portMessage, setPortMessage] = useState('')
   const [message, setMessage] = useState('')
   const [logSent, setLogSent] = useState([])
   const [logReceived, setLogReceived] = useState([])
@@ -17,6 +20,7 @@ function App() {
     socket.on('status', data => {
       setConnected(data.connected)
       setPortInfo({ port: data.port, baudRate: data.baudRate })
+      setSelectedPort(prev => prev || data.port)
     })
 
     socket.on('serial-data', data => {
@@ -28,6 +32,37 @@ function App() {
       socket.off('serial-data')
     }
   }, [])
+
+  const fetchPorts = async () => {
+    try {
+      const response = await axios.get('http://localhost:3001/ports')
+      setAvailablePorts(response.data)
+      if (!selectedPort && response.data.length > 0) {
+        setSelectedPort(response.data[0].path)
+      }
+    } catch (error) {
+      console.error('Error fetching serial ports:', error)
+    }
+  }
+
+  useEffect(() => {
+    fetchPorts()
+  }, [])
+
+  const applyPort = async () => {
+    if (!selectedPort) return
+
+    try {
+      await axios.post('http://localhost:3001/port', { port: selectedPort })
+      setPortMessage(`Puerto cambiado a ${selectedPort}`)
+      setLogSent(prev => [...prev, `Puerto cambiado a ${selectedPort}`])
+      await fetchPorts()
+    } catch (error) {
+      const errorText = error.response?.data?.error || error.message
+      setPortMessage(`Error: ${errorText}`)
+      setLogSent(prev => [...prev, `Error cambiando puerto: ${errorText}`])
+    }
+  }
 
   const logSentRef = useRef(null)
   const logReceivedRef = useRef(null)
@@ -71,6 +106,38 @@ function App() {
       </header>
 
       <main className="main-layout">
+        <section className="port-config">
+          <h2>Configuración de Puerto</h2>
+          <div className="port-config-row">
+            <select
+              value={selectedPort}
+              onChange={e => setSelectedPort(e.target.value)}
+            >
+              <option value="">Selecciona un puerto</option>
+              {availablePorts.map(port => (
+                <option key={port.path} value={port.path}>
+                  {port.path}{port.manufacturer ? ` (${port.manufacturer})` : ''}
+                </option>
+              ))}
+            </select>
+            <input
+              type="text"
+              value={selectedPort}
+              onChange={e => setSelectedPort(e.target.value)}
+              placeholder="Ej: COM4"
+            />
+          </div>
+          <div className="port-config-actions">
+            <button onClick={applyPort} disabled={!selectedPort || selectedPort === portInfo.port}>
+              Cambiar puerto
+            </button>
+            <button onClick={fetchPorts} type="button">
+              Actualizar puertos
+            </button>
+          </div>
+          {portMessage && <p className="port-message">{portMessage}</p>}
+        </section>
+
         <section className="control-panel">
           <h2>Comandos Rápidos</h2>
           <div className="action-buttons">

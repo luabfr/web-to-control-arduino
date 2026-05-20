@@ -20,15 +20,32 @@ app.use(express.json())
 let port
 let parser
 let isOpen = false
-const selectedPort = process.env.SERIAL_PORT || 'COM4'
+let selectedPort = process.env.SERIAL_PORT || 'COM4'
 const baudRate = Number(process.env.SERIAL_BAUD || '9600')
 
 const emitStatus = () => {
   io.emit('status', { connected: isOpen, port: selectedPort, baudRate })
 }
 
+const closePort = async () => {
+  if (!port || !port.isOpen) return
+  return new Promise((resolve, reject) => {
+    port.close(err => {
+      if (err) return reject(err)
+      isOpen = false
+      port = null
+      parser = null
+      resolve()
+    })
+  })
+}
+
 const openPort = async () => {
   if (isOpen) return
+  if (!selectedPort) {
+    emitStatus()
+    return
+  }
   try {
     port = new SerialPort({ path: selectedPort, baudRate, autoOpen: false })
     parser = port.pipe(new ReadlineParser({ delimiter: '\r\n' }))
@@ -36,6 +53,7 @@ const openPort = async () => {
     port.open(err => {
       if (err) {
         console.error('Error opening serial port:', err.message)
+        isOpen = false
         emitStatus()
         return
       }
@@ -65,6 +83,53 @@ const openPort = async () => {
     emitStatus()
   }
 }
+
+const setSerialPort = async (newPort) => {
+  if (!newPort || newPort === selectedPort) {
+    return
+  }
+
+  try {
+    if (isOpen) {
+      await closePort()
+    }
+    selectedPort = newPort
+    await openPort()
+  } catch (err) {
+    console.error('Error switching serial port:', err)
+    emitStatus()
+    throw err
+  }
+}
+
+app.get('/ports', async (req, res) => {
+  try {
+    const ports = await SerialPort.list()
+    const formatted = ports.map(portInfo => ({
+      path: portInfo.path,
+      manufacturer: portInfo.manufacturer || '',
+      friendlyName: portInfo.friendlyName || portInfo.path
+    }))
+    res.json(formatted)
+  } catch (err) {
+    console.error('Failed to list serial ports:', err)
+    res.status(500).json({ error: 'Error enumerating serial ports' })
+  }
+})
+
+app.post('/port', async (req, res) => {
+  const { port: newPort } = req.body
+  if (!newPort) {
+    return res.status(400).json({ error: 'Puerto serial requerido' })
+  }
+
+  try {
+    await setSerialPort(newPort)
+    res.json({ status: 'ok', port: selectedPort })
+  } catch (err) {
+    res.status(500).json({ error: err.message || 'Error cambiando puerto serial' })
+  }
+})
 
 app.post('/send', (req, res) => {
   if (!isOpen || !port) {
