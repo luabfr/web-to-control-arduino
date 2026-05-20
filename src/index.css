@@ -337,6 +337,32 @@ button:disabled {
   font-size: 0.9rem;
 }
 
+.modal-footer-buttons {
+  display: flex;
+  gap: 12px;
+}
+
+.modal-copy-button {
+  padding: 10px 16px;
+  background: #1f6feb;
+  border: 1px solid #388bfd;
+  border-radius: 8px;
+  color: white;
+  cursor: pointer;
+  font-weight: 600;
+  margin-top: 0;
+  transition: all 0.3s ease;
+}
+
+.modal-copy-button:hover {
+  background: #388bfd;
+}
+
+.modal-copy-button.copied {
+  background: #238636;
+  border-color: #2ea043;
+}
+
 .modal-action-button {
   padding: 10px 20px;
   background: #238636;

@@ -14,6 +14,7 @@ function App() {
   const [logSent, setLogSent] = useState([])
   const [logReceived, setLogReceived] = useState([])
   const [showSketchModal, setShowSketchModal] = useState(false)
+  const [copyFeedback, setCopyFeedback] = useState(false)
 
   const actions = ['LED_ON', 'LED_OFF', 'STATUS', 'HELP', 'PING']
 
@@ -99,15 +100,7 @@ function App() {
     setMessage('')
   }
 
-  const ArduinoSketchModal = () => (
-    <div className={`modal-overlay ${showSketchModal ? 'active' : ''}`} onClick={() => setShowSketchModal(false)}>
-      <div className="modal-content" onClick={e => e.stopPropagation()}>
-        <div className="modal-header">
-          <h2>Código Arduino Sketch</h2>
-          <button className="modal-close" onClick={() => setShowSketchModal(false)}>×</button>
-        </div>
-        <div className="modal-body">
-          <pre><code>{`// Sketch simple para testear comunicación serial con Arduino Uno
+  const sketchCode = `// Sketch simple para testear comunicación serial con Arduino Uno
 // Velocidad: 9600 baud
 // Pin LED: 13 (LED integrado)
 
@@ -183,11 +176,36 @@ void processCommand(String command) {
     // Echo del comando si no se reconoce
     Serial.println("ECHO:" + command);
   }
-}`}</code></pre>
+}`
+
+  const copySketchCode = async () => {
+    try {
+      await navigator.clipboard.writeText(sketchCode)
+      setCopyFeedback(true)
+      setTimeout(() => setCopyFeedback(false), 2000)
+    } catch (err) {
+      console.error('Error copying to clipboard:', err)
+    }
+  }
+
+  const ArduinoSketchModal = () => (
+    <div className={`modal-overlay ${showSketchModal ? 'active' : ''}`} onClick={() => setShowSketchModal(false)}>
+      <div className="modal-content" onClick={e => e.stopPropagation()}>
+        <div className="modal-header">
+          <h2>Código Arduino Sketch</h2>
+          <button className="modal-close" onClick={() => setShowSketchModal(false)}>×</button>
+        </div>
+        <div className="modal-body">
+          <pre><code>{sketchCode}</code></pre>
         </div>
         <div className="modal-footer">
           <p className="modal-instructions">Copia este código en el Arduino IDE y cárgalo en tu Arduino Uno a 9600 baud</p>
-          <button onClick={() => setShowSketchModal(false)} className="modal-action-button">Cerrar</button>
+          <div className="modal-footer-buttons">
+            <button onClick={copySketchCode} className={`modal-copy-button ${copyFeedback ? 'copied' : ''}`}>
+              {copyFeedback ? '✓ Copiado' : '📋 Copiar código'}
+            </button>
+            <button onClick={() => setShowSketchModal(false)} className="modal-action-button">Cerrar</button>
+          </div>
         </div>
       </div>
     </div>
