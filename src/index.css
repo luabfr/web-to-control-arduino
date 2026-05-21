@@ -20,7 +20,7 @@ body {
 }
 
 header {
-  margin-bottom: 24px;
+  margin: 0;
 }
 
 h1 {
@@ -44,6 +44,19 @@ main {
   height: auto;
 }
 
+.page-top-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .page-top-row {
+    grid-template-columns: 1fr;
+  }
+}
+
 .port-config {
   background: #161b22;
   border: 1px solid #21262d;
@@ -52,7 +65,6 @@ main {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  grid-column: 1 / -1;
 }
 
 .port-config h2 {
@@ -60,10 +72,61 @@ main {
   font-size: 1rem;
 }
 
-.port-config-row {
+.port-config-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
+  align-items: start;
+}
+
+.port-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.port-col-actions {
+  display: flex;
+  gap: 12px;
+}
+
+/* Ensure form controls and UI components never exceed their column width */
+.port-config .port-col > select,
+.port-config .port-col > input {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.port-config .port-col .port-col-actions > button {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.template-select-row select {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Keep panels and inner components confined to their column */
+.control-panel,
+.log-panel,
+.page-top-row > * {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.action-buttons,
+.servo-cards {
+  max-width: 100%;
+}
+
+.action-buttons button,
+.servo-card-buttons button {
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .port-config select,
@@ -87,6 +150,15 @@ main {
 .template-select-row label {
   color: #8b97a4;
   font-weight: 600;
+}
+
+.template-select-row select {
+  padding: 10px 12px;
+  border: 1px solid #30363d;
+  border-radius: 10px;
+  background: #0d1117;
+  color: #e6edf3;
+  font-size: 0.95rem;
 }
 
 .port-config-actions {
@@ -133,19 +205,23 @@ main {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  height: 520px;
+  max-height: 520px;
 }
 
 .logs-container {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
-  flex-grow: 1;
+  flex: 1;
+  min-height: 0;
 }
 
 .log-column {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-height: 0;
 }
 
 .log-column h3 {
@@ -192,12 +268,13 @@ button:disabled {
 .action-buttons button,
 .servo-card-buttons button {
   background: #0f62fe;
-  padding: 8px 12px;
+  padding: 16px 12px;
   border-radius: 8px;
   font-weight: 600;
   border: none;
   color: white;
   cursor: pointer;
+  min-height: 44px;
 }
 
 .servo-cards {
@@ -265,12 +342,25 @@ button:disabled {
   gap: 20px;
 }
 
+.template-action-row {
+  display: grid;
+  grid-template-columns: auto max-content;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.template-action-row span {
+  color: #8b97a4;
+  font-weight: 600;
+}
+
 .sketch-button {
   padding: 10px 16px;
-  background: #1f6feb;
-  border: 1px solid #388bfd;
+  background: transparent;
+  border: 1px solid #30363d;
   border-radius: 8px;
-  color: white;
+  color: #58a6ff;
   cursor: pointer;
   font-weight: 600;
   font-size: 0.95rem;
@@ -279,7 +369,7 @@ button:disabled {
 }
 
 .sketch-button:hover {
-  background: #388bfd;
+  background: rgba(88, 166, 255, 0.08);
 }
 
 .modal-overlay {
