@@ -300,16 +300,6 @@ void loop() {
           <h2>Configuración de Puerto</h2>
           <div className="port-config-row">
             <select
-              value={selectedTemplate}
-              onChange={e => setSelectedTemplate(e.target.value)}
-            >
-              {templates.map(template => (
-                <option key={template.id} value={template.id}>
-                  {template.name}
-                </option>
-              ))}
-            </select>
-            <select
               value={selectedPort}
               onChange={e => setSelectedPort(e.target.value)}
             >
@@ -320,15 +310,12 @@ void loop() {
                 </option>
               ))}
             </select>
-          </div>
-          <div className="port-config-row">
             <input
               type="text"
               value={selectedPort}
               onChange={e => setSelectedPort(e.target.value)}
               placeholder="Ej: COM4"
             />
-            <div className="template-description">{activeTemplate.description}</div>
           </div>
           <div className="port-config-actions">
             <button onClick={applyPort} disabled={!selectedPort || selectedPort === portInfo.port}>
@@ -344,6 +331,21 @@ void loop() {
         <div className="commands-and-logs">
           <section className="control-panel">
             <h2>Comandos Rápidos</h2>
+            <div className="template-select-row">
+              <label htmlFor="template-select">Template:</label>
+              <select
+                id="template-select"
+                value={selectedTemplate}
+                onChange={e => setSelectedTemplate(e.target.value)}
+              >
+                {templates.map(template => (
+                  <option key={template.id} value={template.id}>
+                    {template.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <p className="template-description">{activeTemplate.description}</p>
             <div className="action-buttons">
               {actions.map(act => (
                 <button
@@ -356,16 +358,6 @@ void loop() {
                 </button>
               ))}
             </div>
-
-            <h2>Comando Personalizado</h2>
-            <textarea
-              value={message}
-              onChange={e => setMessage(e.target.value)}
-              placeholder="Escribe un comando para Arduino"
-            />
-            <button onClick={handleSendClick} disabled={!connected}>
-              Enviar
-            </button>
           </section>
 
           <section className="log-panel">

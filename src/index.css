@@ -76,6 +76,19 @@ main {
   font-size: 0.95rem;
 }
 
+.template-select-row {
+  display: grid;
+  grid-template-columns: minmax(120px, auto) 1fr;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.template-select-row label {
+  color: #8b97a4;
+  font-weight: 600;
+}
+
 .port-config-actions {
   display: flex;
   gap: 12px;
