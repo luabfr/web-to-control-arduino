@@ -346,18 +346,37 @@ void loop() {
               </select>
             </div>
             <p className="template-description">{activeTemplate.description}</p>
-            <div className="action-buttons">
-              {actions.map(act => (
-                <button
-                  key={act}
-                  onClick={() => sendAction(act)}
-                  disabled={!connected}
-                  title={`Enviar ${act}`}
-                >
-                  {act}
-                </button>
-              ))}
-            </div>
+            {activeTemplate.id === 'servos' ? (
+              <div className="servo-cards">
+                <div className="servo-card">
+                  <h3>SERVO A</h3>
+                  <div className="servo-card-buttons">
+                    <button onClick={() => sendAction('S1_LEFT')} disabled={!connected} title="Girar 15° izquierda Servo A">&lt;- Girar</button>
+                    <button onClick={() => sendAction('S1_RIGHT')} disabled={!connected} title="Girar 15° derecha Servo A">Girar -&gt;</button>
+                  </div>
+                </div>
+                <div className="servo-card">
+                  <h3>SERVO B</h3>
+                  <div className="servo-card-buttons">
+                    <button onClick={() => sendAction('S2_LEFT')} disabled={!connected} title="Girar 15° izquierda Servo B">&lt;- Girar</button>
+                    <button onClick={() => sendAction('S2_RIGHT')} disabled={!connected} title="Girar 15° derecha Servo B">Girar -&gt;</button>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="action-buttons">
+                {actions.map(act => (
+                  <button
+                    key={act}
+                    onClick={() => sendAction(act)}
+                    disabled={!connected}
+                    title={`Enviar ${act}`}
+                  >
+                    {act}
+                  </button>
+                ))}
+              </div>
+            )}
           </section>
 
           <section className="log-panel">

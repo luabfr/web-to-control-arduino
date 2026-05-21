@@ -189,11 +189,42 @@ button:disabled {
   margin-bottom: 12px;
 }
 
-.action-buttons button {
+.action-buttons button,
+.servo-card-buttons button {
   background: #0f62fe;
   padding: 8px 12px;
   border-radius: 8px;
   font-weight: 600;
+  border: none;
+  color: white;
+  cursor: pointer;
+}
+
+.servo-cards {
+  display: grid;
+  gap: 16px;
+}
+
+.servo-card {
+  background: #0f1218;
+  border: 1px solid #21262d;
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.servo-card h3 {
+  margin: 0;
+  font-size: 1rem;
+  color: #8b97a4;
+}
+
+.servo-card-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
 }
 
 .log-box {
